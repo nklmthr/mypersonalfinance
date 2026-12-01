@@ -41,7 +41,7 @@ public class BalanceSheetService {
 			for (int i = 0; i <= 11; i++) {
 				LocalDate targetMonth = LocalDate.now().minusMonths(i).withDayOfMonth(1);
 				BalanceSheetDTO dto = generateMonthlyBalanceSheet(targetMonth);
-				result.add(dto);
+				if (dto != null) result.add(dto);
 			}
 		} else {
 			// All 12 months of given year
@@ -49,7 +49,7 @@ public class BalanceSheetService {
 			for (int month = 12; month > 0; month--) {
 				LocalDate targetMonth = LocalDate.of(year, month, 1);
 				BalanceSheetDTO dto = generateMonthlyBalanceSheet(targetMonth);
-				result.add(dto);
+				if (dto != null) result.add(dto);
 			}
 		}
 
@@ -93,6 +93,12 @@ public class BalanceSheetService {
 
 			classificationTotals.merge(classification, balance, BigDecimal::add);
 			total = total.add(balance);
+		}
+
+		// No snapshots found for this month — skip it entirely
+		if (snapshots.isEmpty()) {
+			logger.info("=== No snapshots found for month: " + monthLabel + ", skipping");
+			return null;
 		}
 
 		List<BalanceSheetMonthlyDTO> rows = classificationTotals.entrySet().stream()
