@@ -117,6 +117,18 @@ public class ExtractionConfigRegistry {
 			TransactionType.CREDIT, // refunds are credits
 			false
 		));
+
+		// Amazon Pay Balance - payment/spend from Amazon Pay balance
+		configs.add(new ExtractionConfig(
+			"AmazonPayBalance",
+			List.of(
+				"Thank you for using Amazon Pay Balance",
+				"Your payment was successful"
+			),
+			List.of("no-reply@amazonpay.in"),
+			TransactionType.DEBIT, // payments from balance are debits
+			false
+		));
 	}
 
 	public List<ExtractionConfig> getAllConfigs() {
